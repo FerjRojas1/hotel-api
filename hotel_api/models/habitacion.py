@@ -23,18 +23,7 @@ class Habitacion(db.Model):
 
 
 
-class HabitacionDAO(Schema):
-   
-    id = fields.Integer(dump_only=True, data_key='id')
 
-   
-    numero = fields.Integer(required=True, validate=validate.Range(min=1), data_key='numero')
-
- 
-    precio = fields.Float(required=True, validate=validate.Range(min=0.01), data_key='precio')
-
-
-    activa = fields.Boolean(load_default=True, data_key='activa')
 
 
 
