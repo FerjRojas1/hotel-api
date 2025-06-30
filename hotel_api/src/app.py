@@ -1,6 +1,6 @@
 from flask import Flask
-from hotel_api.db import db, ma
-from hotel_api.blueprint.auth import auth_bp
+from db import db, ma
+from blueprint.auth import auth_bp
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
 
@@ -10,7 +10,7 @@ from flask_marshmallow import Marshmallow
 def create_app():
     app = Flask(__name__)
     
-    app.config.from_object("hotel_api.config.Config")
+    app.config.from_object("config.Config")
     
     db.init_app(app)
     ma.init_app(app)

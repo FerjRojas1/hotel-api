@@ -2,12 +2,12 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token 
 from marshmallow import ValidationError 
 from sqlalchemy.exc import IntegrityError 
-from hotel_api.models.usuario import Usuario
-from hotel_api.db import db
+from models.usuario import Usuario
+from db import db
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
-from hotel_api.schemas.usuario_sch import UsuarioDAO
+from schemas.usuario_sch import UsuarioDAO
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -75,8 +75,8 @@ def login():
         return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
 
 
-@auth_bp.route("/ok", methods=["GET"])
-def ok():
+@auth_bp.route("/", methods=["GET"])
+def prueba():
     return {
-        "ok":"ok",
+        "niglio_fest":"ready",
     }

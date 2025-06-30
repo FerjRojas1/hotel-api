@@ -1,4 +1,4 @@
-from hotel_api.db import db
+from db import db
 from werkzeug.security import generate_password_hash, check_password_hash
 
 class Usuario(db.Model):

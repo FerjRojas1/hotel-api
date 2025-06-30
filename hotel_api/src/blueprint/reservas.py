@@ -2,12 +2,12 @@ from flask import Blueprint, request, jsonify
 from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError
 from datetime import date, timedelta 
-from hotel_api.models.reserva import Reserva
-from hotel_api.models.habitacion import Habitacion
-from hotel_api.models.usuario import Usuario 
-from hotel_api.schemas.reserva_sch import ReservaDAO 
-from hotel_api.db import db 
-from hotel_api.utils.jwt import jwt_required
+from models.reserva import Reserva
+from models.habitacion import Habitacion
+from models.usuario import Usuario 
+from schemas.reserva_sch import ReservaDAO 
+from db import db 
+from utils.jwt import jwt_required
 
 
 reservas_bp = Blueprint('reservas', __name__)

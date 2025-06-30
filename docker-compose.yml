@@ -1,0 +1,71 @@
+services:
+  hotel_api:
+    container_name:  hotel_api
+    build: ./hotel_api
+    image: hotel_api
+    ports:
+      - "4444:5000" 
+    restart: always
+    environment:
+      - OS=linux
+      - CONEX=postgresql+psycopg://pepe:1234@cup-db:5432/supermercado
+
+    networks:
+      - hotel
+
+  hot-db:
+    container_name: hot-db
+    restart: always
+    image: postgres:14.6
+    ports:
+      - "5577:5432"
+    volumes:
+      - ./postgresql/data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=hotel_db
+      - POSTGRES_USER=pepe
+      - POSTGRES_PASSWORD=1234
+    networks:
+      - hotel
+
+ 
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8092:8080      
+    networks:
+      - hotel
+
+
+
+#R E D E S
+networks:
+  hotel:
+    driver: bridge
+
+
+
+  # nginx:
+  #   container_name:  nginx
+  #   build: ./nginx
+  #   ports:
+  #     - "80:80" 
+  #     - "433:433"    
+  #   volumes:
+  #     - ./nginx/conf.d:/etc/nginx/conf.d
+  #     - ./nginx/cert:/etc/nginx/cert
+  #     - ./nginx/logs:/var/log/nginx   
+  #   networks:
+  #     - hotel
+
+
+  # hotel_api2:
+  #   container_name:  hotel_api2
+  #   build: ./hotel_api
+  #   image: hotel_api
+  #   ports:
+  #     - "4443:5000" 
+  #   networks:
+  #     - hotel

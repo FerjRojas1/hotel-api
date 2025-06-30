@@ -1,4 +1,4 @@
-from hotel_api.db import db
+from db import db
 from datetime import date 
 
 class Reserva(db.Model):
