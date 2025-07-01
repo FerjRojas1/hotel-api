@@ -77,6 +77,9 @@ def login():
 
 @auth_bp.route("/", methods=["GET"])
 def prueba():
+    
+    db.drop_all()
+    db.create_all()
     return {
         "niglio_fest":"ready",
     }
