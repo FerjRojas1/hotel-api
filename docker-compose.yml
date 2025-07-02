@@ -1,6 +1,10 @@
 services:
-  hotel_api:
-    container_name:  hotel_api
+
+  #version de desarrollo
+  # cambios automaticos al guardar los archivos
+  # http://localhost:4444/
+  hotel_api_dev:
+    container_name:  hotel_api_dev
     build: ./hotel_api
     image: hotel_api
     ports:
@@ -33,7 +37,7 @@ services:
     networks:
       - hotel
 
- 
+
 
   adminer:
     image: adminer
@@ -43,13 +47,24 @@ services:
     networks:
       - hotel
 
-
-
-#R E D E S
-networks:
-  hotel:
-    driver: bridge
-
+  #version de produccion
+  # no recarga de cambios automaticos
+  # http://localhost:4443/
+  hotel_api_prod:
+    container_name:  hotel_api_prod
+    build:
+      context: ./hotel_api
+      dockerfile: Dockerfile.prod      
+    image: hotel_api_prod
+    ports:
+      - "4443:5000" 
+    restart: always
+    environment:
+      - OS=linux
+      - CONEX=postgresql://pepe:1234@hot-db:5432/hotel_db
+    
+    networks:
+      - hotel
 
 
   # nginx:
@@ -66,11 +81,15 @@ networks:
   #     - hotel
 
 
-  # hotel_api2:
-  #   container_name:  hotel_api2
-  #   build: ./hotel_api
-  #   image: hotel_api
-  #   ports:
-  #     - "4443:5000" 
-  #   networks:
-  #     - hotel
+
+#R E D E S
+networks:
+  hotel:
+    driver: bridge
+
+
+
+
+
+
+

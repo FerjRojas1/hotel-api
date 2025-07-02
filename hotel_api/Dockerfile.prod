@@ -1,0 +1,11 @@
+FROM python
+
+WORKDIR /app
+
+COPY /src .
+
+RUN pip install  --no-cache-dir psycopg pyjwt flask marshmallow sqlalchemy flask-sqlalchemy flask-marshmallow marshmallow-sqlalchemy flask_jwt_extended psycopg2-binary gunicorn
+
+
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "run:app"]
+
