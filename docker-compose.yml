@@ -8,7 +8,12 @@ services:
     restart: always
     environment:
       - OS=linux
-      - CONEX=postgresql+psycopg://pepe:1234@cup-db:5432/supermercado
+      - FLASK_ENV=development
+      - FLASK_APP=run.py
+      - CONEX=postgresql://pepe:1234@hot-db:5432/hotel_db
+
+    volumes:
+      - ./hotel_api/src:/app
 
     networks:
       - hotel
