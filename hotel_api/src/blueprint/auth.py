@@ -4,10 +4,10 @@ from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError 
 from models.usuario import Usuario
 from db import db
-from werkzeug.security import generate_password_hash, check_password_hash
+#from werkzeug.security import generate_password_hash, check_password_hash
 
 
-from schemas.usuario_sch import UsuarioDAO
+from schemas.usuario_sch import UsuarioRegistroDAO, UsuarioLoginDAO
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -15,11 +15,11 @@ auth_bp = Blueprint('auth', __name__)
 def register():
    
     try:
-        schema = UsuarioDAO()
+        schema = UsuarioRegistroDAO()
         data = schema.load(request.json)
 
         username = data['usuario']
-        password = data['clave'] 
+        password = data['clave1'] 
         category = data['categoria']
 
         
@@ -51,7 +51,7 @@ def register():
 def login():
     
     try:
-        schema = UsuarioDAO(only=('usuario', 'clave')) 
+        schema = UsuarioLoginDAO(only=('usuario', 'clave')) 
         data = schema.load(request.json)
 
         username = data['usuario']
