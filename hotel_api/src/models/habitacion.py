@@ -2,6 +2,8 @@ from db import db
 from marshmallow import Schema, fields, validate
 from datetime import date 
 from werkzeug.security import generate_password_hash, check_password_hash 
+from hotel_api.src.models.habitacion import Habitacion
+from hotel_api.src.models.usuario import Usuario
 
 
 class Habitacion(db.Model):

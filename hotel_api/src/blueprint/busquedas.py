@@ -77,9 +77,9 @@ def buscar_habitaciones_por_dia():
     activas = Habitacion.query.filter_by(activa=True).all()
     
     ocupadas_ids = [
-        res._id_habitacion
+        res.id_habitacion
         for res in Reserva.query
-            .filter(Reserva._fecha_inicio <= fecha_obj, Reserva._fecha_fin >= fecha_obj)
+            .filter(Reserva.fecha_inicio <= fecha_obj, Reserva.fecha_fin >= fecha_obj)
             .all()
     ]
 

@@ -1,5 +1,7 @@
 from db import db
 from datetime import date 
+from hotel_api.src.models.habitacion import Habitacion
+from hotel_api.src.models.usuario import Usuario
 
 class Reserva(db.Model):
   
