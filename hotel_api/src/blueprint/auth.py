@@ -61,7 +61,7 @@ def login():
 
         if user and user.check_password(password):
             
-            access_token = create_access_token(identity=user._id, additional_claims={"categoria": user._categoria})
+            access_token = create_access_token(identity=str(user._id), additional_claims={"categoria": user._categoria})
             return jsonify({
                 "token": access_token,
                 "categoria": user._categoria

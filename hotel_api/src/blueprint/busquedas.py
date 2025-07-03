@@ -6,6 +6,8 @@ from models.reserva import Reserva
 from schemas.habitacion_sch import HabitacionDAO
 from schemas.reserva_sch import ReservaDAO 
 from db import db 
+from datetime import datetime
+from utils.decorators import autenticado
 
 
 busquedas_bp = Blueprint('busquedas', __name__, url_prefix="/habitaciones")
@@ -55,49 +57,55 @@ busquedas_bp = Blueprint('busquedas', __name__, url_prefix="/habitaciones")
 #     return jsonify(habitacion_schema.dump(available_rooms)), 200
 
 
-# @busquedas_bp.route('/habitaciones/por_dia', methods=['GET'])
-# # @jwt_required(roles=['Cliente']) 
-# def buscar_habitaciones_por_dia():
+@busquedas_bp.route('/diario', methods=['GET'])
+@autenticado('Cliente') 
+def buscar_habitaciones_por_dia():
     
-#     fecha_str = request.args.get('fecha')
+    fecha_str = request.args.get('fecha')
 
-#     if not fecha_str:
-#         return jsonify({"mensaje": "Se requiere 'fecha' como parámetro de consulta."}), 400
+    if not fecha_str:
+        return {"mensaje": "Se requiere 'fecha' como parámetro."}, 400
     
-#     try:
-#         target_date = date.fromisoformat(fecha_str)
-#     except ValueError:
-#         return jsonify({"mensaje": "Formato de fecha inválido. Use AAAA-MM-DD."}), 400
+    try:
+        # target_date = date.fromisoformat(fecha_str)
+        fecha_obj = datetime.strptime(fecha_str, "%d/%m/%Y").date()
+
+    except ValueError:
+        return {"mensaje": "Formato de fecha inválido. Use DD/MM/YYYY."}, 400
     
-#     if target_date < date.today():
-#         return jsonify({"mensaje": "La fecha de búsqueda no puede ser en el pasado."}), 400
+    
+    activas = Habitacion.query.filter_by(activa=True).all()
+    
+    ocupadas_ids = [
+        res._id_habitacion
+        for res in Reserva.query
+            .filter(Reserva._fecha_inicio <= fecha_obj, Reserva._fecha_fin >= fecha_obj)
+            .all()
+    ]
+
+    habitacion_schema = HabitacionDAO()
+
+    habitaciones = []
+    for habitacion in activas:
+        estado = "libre"
+        if habitacion.id in ocupadas_ids:
+            estado = "ocupada"
+
+        habitaciones.append({
+            "numero": habitacion.numero,
+            "estado": estado
+        })
+
 
     
-#     all_active_rooms = Habitacion.query.filter_by(_activa=True).all()
-    
-#     occupied_room_ids = [
-#         res._id_habitacion for res in Reserva.query.filter_by(_fecha_reserva=target_date).all()
-#     ]
-
-#     available_rooms_data = []
-#     occupied_rooms_data = []
-
-#     habitacion_schema = HabitacionDAO()
-
-#     for habitacion in all_active_rooms:
-#         if habitacion._id in occupied_room_ids:
-#             occupied_rooms_data.append(habitacion_schema.dump(habitacion))
-#         else:
-#             available_rooms_data.append(habitacion_schema.dump(habitacion))
-    
-#     return jsonify({
-#         "available_rooms": available_rooms_data,
-#         "occupied_rooms": occupied_rooms_data
-#     }), 200
+    return {
+        "cantidad": activas.__len__(),
+        "habitaciones": habitaciones
+    }, 200
 
 
 @busquedas_bp.route('/filtrar', methods=['GET'])
-# @jwt_required(roles=['Cliente']) 
+@autenticado('Cliente')
 def buscar_habitaciones_precio_menor_que():
 
     precio_max_str = request.args.get('precio')
