@@ -40,8 +40,8 @@ def alta_reserva():
         while current_date <= fecha_fin:
            
             existing_reservation = Reserva.query.filter_by(
-                _id_habitacion=id_habitacion,
-                _fecha_reserva=current_date
+                id_habitacion=id_habitacion,
+                fecha_reserva=current_date
             ).first()
 
             if existing_reservation:
@@ -50,10 +50,10 @@ def alta_reserva():
 
           
             new_reservation_day = Reserva(
-                _id_habitacion=id_habitacion,
-                _id_usuario=id_usuario,
-                _fecha_reserva=current_date,
-                _estado_pago='Pendiente' 
+                id_habitacion=id_habitacion,
+                id_usuario=id_usuario,
+                fecha_reserva=current_date,
+                estado_pago='Pendiente' 
             )
             reservations_to_add.append(new_reservation_day)
             current_date += timedelta(days=1) 
@@ -91,9 +91,9 @@ def listar_reservas():
         for reserva in reservas:
             reserva_dict = {
                 "id": reserva._id,
-                "numero": habitaciones_dict.get(reserva._id_habitacion, None), 
-                "inicio": reserva._fecha_reserva.isoformat(), 
-                "fin": reserva._fecha_reserva.isoformat() 
+                "numero": habitaciones_dict.get(reserva.id_habitacion, None), 
+                "inicio": reserva.fecha_reserva.isoformat(), 
+                "fin": reserva.fecha_reserva.isoformat() 
              
             }
             reservas_data.append(reserva_dict)

@@ -23,11 +23,11 @@ def register():
         category = data['categoria']
 
         
-        if Usuario.query.filter_by(_nombre_usuario=username).first():
+        if Usuario.query.filter_by(nombre_usuario=username).first():
             return jsonify({"mensaje": "El nombre de usuario ya existe."}), 409 
 
        
-        new_user = Usuario(_nombre_usuario=username, _categoria=category)
+        new_user = Usuario(nombre_usuario=username, categoria=category)
         new_user.set_password(password) 
 
         try:
@@ -57,7 +57,7 @@ def login():
         username = data['usuario']
         password = data['clave']
 
-        user = Usuario.query.filter_by(_nombre_usuario=username).first()
+        user = Usuario.query.filter_by(nombre_usuario=username).first()
 
         if user and user.check_password(password):
             
