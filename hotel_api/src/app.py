@@ -1,6 +1,7 @@
 from flask import Flask
 from db import db, ma, jwt
 from blueprint.auth import auth_bp
+from blueprint.busquedas import busquedas_bp
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
 
@@ -17,5 +18,6 @@ def create_app():
     jwt.init_app(app)
 
     app.register_blueprint(auth_bp)
+    app.register_blueprint(busquedas_bp)
 
     return app
