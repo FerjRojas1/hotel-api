@@ -12,51 +12,6 @@ from utils.decorators import autenticado
 
 busquedas_bp = Blueprint('busquedas', __name__, url_prefix="/habitaciones")
 
-# @busquedas_bp.route('/habitaciones/disponibles', methods=['GET'])
-# # @jwt_required(roles=['Cliente']) 
-# def buscar_habitaciones_disponibles():
-    
-#     inicio_fecha_str = request.args.get('inicio_fecha')
-#     fin_fecha_str = request.args.get('fin_fecha')
-
-#     if not inicio_fecha_str or not fin_fecha_str:
-#         return jsonify({"mensaje": "Se requieren 'inicio_fecha' y 'fin_fecha' como parámetros de consulta."}), 400
-    
-#     try:
-#         inicio_fecha = date.fromisoformat(inicio_fecha_str)
-#         fin_fecha = date.fromisoformat(fin_fecha_str)
-#     except ValueError:
-#         return jsonify({"mensaje": "Formato de fecha inválido. Use AAAA-MM-DD."}), 400
-
-#     if inicio_fecha > fin_fecha:
-#         return jsonify({"mensaje": "La fecha de inicio no puede ser posterior a la fecha de fin."}), 400
-#     if inicio_fecha < date.today():
-#         return jsonify({"mensaje": "Las fechas de búsqueda no pueden ser en el pasado."}), 400
-
-   
-#     all_active_rooms = Habitacion.query.filter_by(_activa=True).all()
-#     available_rooms = []
-
-#     for habitacion in all_active_rooms:
-#         is_room_available = True
-#         current_date = inicio_fecha
-#         while current_date <= fin_fecha:
-#             existing_reservation = Reserva.query.filter_by(
-#                 _id_habitacion=habitacion._id,
-#                 _fecha_reserva=current_date
-#             ).first()
-#             if existing_reservation:
-#                 is_room_available = False
-#                 break
-#             current_date += timedelta(days=1)
-
-#         if is_room_available:
-#             available_rooms.append(habitacion)
-    
-#     habitacion_schema = HabitacionDAO(many=True)
-#     return jsonify(habitacion_schema.dump(available_rooms)), 200
-
-
 @busquedas_bp.route('/diario', methods=['GET'])
 @autenticado('Cliente') 
 def buscar_habitaciones_por_dia():
@@ -128,28 +83,76 @@ def buscar_habitaciones_precio_menor_que():
     return habitacion_schema.dump(habitaciones), 200
 
 
-# @busquedas_bp.route('/habitaciones/<int:id_habitacion>', methods=['GET'])
-# # @jwt_required(roles=['Empleado'])
-# def obtener_detalles_habitacion(id_habitacion):
-    
-#     habitacion = Habitacion.query.get(id_habitacion)
-#     if not habitacion:
-#         return jsonify({"mensaje": "Habitación no encontrada."}), 404
-    
-  
-#     today = date.today()
-  
-#     reservas_futuras = [
-#         reserva for reserva in habitacion.reservas_habitacion if reserva._fecha_reserva >= today
-#     ]
 
-  
-#     habitacion_dao = HabitacionDAO()
-#     reserva_dao = ReservaDAO(many=True) 
-
-#     habitacion_data = habitacion_dao.dump(habitacion)
-  
-#     habitacion_data['reservas'] = reserva_dao.dump(reservas_futuras)
+@busquedas_bp.route('/disponibles', methods=['GET'])
+@autenticado('Cliente')
+def buscar_habitaciones_disponibles():
     
-#     return jsonify(habitacion_data), 200
+    inicio_fecha_str = request.args.get('inicio')
+    fin_fecha_str = request.args.get('fin')
+
+    if not inicio_fecha_str or not fin_fecha_str:
+        return {"mensaje": "Se requieren 'inicio' y 'fin' como parámetros."}, 400
+    
+    try:
+        inicio_fecha = datetime.strptime(inicio_fecha_str, "%d/%m/%Y").date()
+        fin_fecha = datetime.strptime(fin_fecha_str, "%d/%m/%Y").date()
+    except ValueError:
+        return {"mensaje": "Formato de fecha inválido. Use DD/MM/YYYY."}, 400
+
+    if inicio_fecha > fin_fecha:
+        return {"mensaje": "La fecha de inicio no puede ser posterior a la fecha de fin."}, 400
+    if inicio_fecha < date.today():
+        return {"mensaje": "La fecha de inicio no puede ser anterior a hoy."}, 400
+
+
+    activas = Habitacion.query.filter_by(activa=True).all()
+    disponibles = []
+
+    for habitacion in activas:
+        esta_disponible = True
+
+        fecha = inicio_fecha
+        while fecha <= fin_fecha:
+            existe_reserva = Reserva.query.filter_by(
+                id_habitacion=habitacion.id,
+                fecha_reserva=fecha
+            ).first()
+
+            if existe_reserva:
+                esta_disponible = False
+                break
+            
+            fecha += timedelta(days=1)
+
+        if esta_disponible:
+            disponibles.append(habitacion)
+    
+    habitacion_schema = HabitacionDAO(only=('id', 'numero', 'precio'), many=True)
+    return habitacion_schema.dump(disponibles), 200
+
+
+@busquedas_bp.route('/<int:id>', methods=['GET'])
+@autenticado('Empleado')
+def obtener_detalles_habitacion(id):
+    
+    habitacion = Habitacion.query.get(id)
+    if not habitacion:
+        return {"mensaje": "Habitación no encontrada."}, 404
+    
+    hoy = date.today()
+
+    reservas_futuras = [
+        reserva for reserva in habitacion.reservas if reserva.fecha_fin and reserva.fecha_fin >= hoy
+    ]
+
+
+    habitacion_dao = HabitacionDAO()
+    reserva_dao = ReservaDAO(many=True) 
+
+    habitacion_data = habitacion_dao.dump(habitacion)
+
+    habitacion_data['reservas'] = reserva_dao.dump(reservas_futuras)
+    
+    return habitacion_data, 200
 

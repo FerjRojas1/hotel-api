@@ -16,7 +16,7 @@ class UsuarioRegistroDAO(Schema):
                            validate=validate.Length(min=6))
 
     categoria = fields.String(required=True, data_key='categoria',
-                              validate=validate.OneOf(["Cliente", "Empleado"]))
+                              validate=validate.OneOf(["cliente", "empleado"]))
 
     @post_load
     def validate_password_match(self, data, **kwargs):

@@ -5,8 +5,8 @@ from flask import current_app
 
 def generar_token(usuario):
     payload = {
-        "nombre": usuario._nombre_usuario,
-        "categoria": usuario._categoria,
+        "nombre": usuario.nombre_usuario,
+        "categoria": usuario.categoria,
         "iat": int(datetime.utcnow().timestamp()),
         "exp": datetime.utcnow() + timedelta(hours=8)
     }

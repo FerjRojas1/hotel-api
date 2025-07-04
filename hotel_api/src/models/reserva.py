@@ -1,7 +1,7 @@
 from db import db
 from datetime import date 
-from hotel_api.src.models.habitacion import Habitacion
-from hotel_api.src.models.usuario import Usuario
+# from habitacion import Habitacion
+# from usuario import Usuario
 
 class Reserva(db.Model):
   
@@ -10,7 +10,7 @@ class Reserva(db.Model):
     
     id = db.Column(db.Integer, primary_key=True) 
     id_habitacion = db.Column(db.Integer, db.ForeignKey('habitaciones.id_habitacion'), nullable=False)
-    id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios._id'), nullable=False)
+    id_usuario = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
     fecha_inicio = db.Column(db.Date, nullable=False) 
     fecha_fin = db.Column(db.Date, nullable=False)
     estado_pago = db.Column(db.String(50), default='Pendiente', nullable=False) 

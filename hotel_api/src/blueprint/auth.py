@@ -61,10 +61,10 @@ def login():
 
         if user and user.check_password(password):
             
-            access_token = create_access_token(identity=str(user._id), additional_claims={"categoria": user._categoria})
+            access_token = create_access_token(identity=str(user.id), additional_claims={"categoria": user.categoria})
             return jsonify({
                 "token": access_token,
-                "categoria": user._categoria
+                "categoria": user.categoria
             }), 200
         else:
             return jsonify({"mensaje": "Credenciales inválidas"}), 401

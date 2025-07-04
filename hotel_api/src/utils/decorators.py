@@ -6,29 +6,37 @@ from flask import current_app, jsonify
 from functools import wraps
 from flask import request
 import jwt
+from .jwt import verificar_token
 
 def autenticado( *cat ):
 
     def decorador(func_ruta):
         @wraps(func_ruta) 
         def interna(*args,**kwargs):
-            secreto = current_app.config["SECRET_KEY"]
-            tokenDelHead = request.headers["Authorization"]
-            
+            # secreto = current_app.config["SECRET_KEY"]
+            # tokenDelHead = request.headers.get("Authorization")
+            tokenDelHead = request.headers.get("n-auth")
+            if not tokenDelHead:
+                return {"mensaje": "No se ha proporcionado un token de autorizacion"}, 401
+
+            if not tokenDelHead.startswith("Bearer ") and not tokenDelHead.startswith("bearer "):
+                return {"mensaje": "Formato de token inválido. Se esperaba 'Bearer <token>'"}, 401
 
             try:
-                auth = jwt.decode(tokenDelHead.split(" ")[1], secreto, algorithms=["HS256"])
-                
-                if (cat[0] == auth["categoria"]):
-                    return func_ruta(*args,**kwargs)
-                
-
-                return {"mensaje": "No autorizado para " + cat[0]},401
-            
+                auth = jwt.decode(tokenDelHead.split(" ")[1], current_app.config["SECRET_KEY"], algorithms=["HS256"])
             except jwt.ExpiredSignatureError:
-                return {"mensaje": "Token expirado"}, 401
+                return {"Error": "Token expirado"}
             except jwt.InvalidTokenError:
-                return {"mensaje": "Token inválido"}, 401
+                return {"Error": "Token inválido"}
+            
+            if cat[0].lower() == auth["categoria"].lower():
+                return func_ruta(*args, **kwargs)
+
+            
+
+            return {"mensaje": "No autorizado para " + auth["categoria"]},401
+            
+
             
         
         return interna
