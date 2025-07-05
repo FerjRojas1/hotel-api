@@ -14,7 +14,7 @@ reservas_bp = Blueprint('reservas', __name__, url_prefix="/reservas")
 reserva_dao = ReservaDAO()
 
 
-@reservas_bp.route('/crear', methods=['POST'])
+@reservas_bp.route('/', methods=['POST'])
 @autenticado('Cliente')
 def alta_reserva():
 
@@ -25,13 +25,8 @@ def alta_reserva():
 
         id_habitacion_solicitada = datos_reserva['habitacion']
 
-        try:
-            fecha_inicio = datetime.strptime(
-                datos_reserva['inicio'], "%d/%m/%Y").date()
-            fecha_fin = datetime.strptime(
-                datos_reserva['fin'], "%d/%m/%Y").date()
-        except ValueError:
-            return jsonify({"mensaje": "Formato de fecha inválido. Use DD/MM/YYYY."}), 400
+        fecha_inicio = datos_reserva['inicio']
+        fecha_fin = datos_reserva['fin']
 
         id_usuario_autenticado = request.current_user['user_id']
 
@@ -71,7 +66,7 @@ def alta_reserva():
 
             return jsonify({
                 "mensaje": "Reserva creada exitosamente.",
-                "reserva": reserva_dao.dump(nueva_reserva)
+                "reserva": schema.dump(nueva_reserva)
             }), 201
 
         except IntegrityError:
