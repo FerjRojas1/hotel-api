@@ -6,7 +6,7 @@ from blueprint.habitaciones import habitaciones_bp
 from blueprint.reservas import reservas_bp
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
-from hotel_api.src.blueprint import reservas
+from blueprint import reservas
 
 # ver semana 8
 
