@@ -59,12 +59,11 @@ def alta_habitacion():
 def editar_precio_habitacion(id_habitacion):
 
     try:
-        # búsqueda
+
         habitacion = Habitacion.query.get(id_habitacion)
         if not habitacion:
             return jsonify({"mensaje": "Habitación no encontrada."}), 404
 
-        # validación y conversión
         data = request.get_json()
         if not isinstance(data, dict) or 'precio' not in data:
             return jsonify({"mensaje": "Se requiere el campo 'precio' en el cuerpo de la solicitud."}), 400
@@ -73,7 +72,6 @@ def editar_precio_habitacion(id_habitacion):
         if precio <= 0:
             return jsonify({"mensaje": "El precio debe ser un número positivo."}), 400
 
-        # actualización
         habitacion.precio_por_dia = precio  # verificar campo real
         db.session.commit()
 
@@ -87,31 +85,72 @@ def editar_precio_habitacion(id_habitacion):
         return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
 
 
-@habitaciones_bp.route('/<int:id_habitacion>', methods=['POST'])
-# Solo Empleados pueden activar/desactivar habitaciones
+@habitaciones_bp.route('/<int:id_habitacion>', methods=['DELETE'])
 @autenticado('Empleado')
-def activar_desactivar_habitacion(id_habitacion):
+def desactivar_habitacion(id_habitacion):
+    habitacion = Habitacion.query.get(id_habitacion)
+
+    if not habitacion:
+        return jsonify({"mensaje": f"No se encontró la habitación con ID {id_habitacion}"}), 404
 
     try:
-        habitacion = Habitacion.query.get(id_habitacion)
-        if not habitacion:
-            return jsonify({"mensaje": "Habitación no encontrada."}), 404
-
-        habitacion.activa = not habitacion.activa
-        try:
-            db.session.commit()
-            estado = "activa" if habitacion.activa else "inactiva"
-            return jsonify({"mensaje": f"Estado de la habitación {habitacion.numero} cambiado a {estado}."}), 200
-        except Exception as e:
-            db.session.rollback()
-            return jsonify({"mensaje": f"Error al cambiar el estado de la habitación: {str(e)}"}), 500
-
+        habitacion.activa = False
+        db.session.commit()
+        return jsonify({"mensaje": f"Habitación {habitacion.numero} desactivada exitosamente."}), 200
     except Exception as e:
-        return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
+        db.session.rollback()
+        return jsonify({"mensaje": "Error al desactivar la habitación.", "error": str(e)}), 500
+
+
+@habitaciones_bp.route('/<int:id_habitacion>', methods=['POST'])
+@autenticado('Empleado')
+def activar_habitacion(id_habitacion):
+
+    habitacion = Habitacion.query.get(id_habitacion)
+
+    if not habitacion:
+        return jsonify({"mensaje": f"No se encontró la habitación con ID {id_habitacion}"}), 404
+
+    try:
+        habitacion.activa = True
+        db.session.commit()
+        return jsonify({"mensaje": f"Habitación {habitacion.numero} activada exitosamente."}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"mensaje": "Error al activar la habitación.", "error": str(e)}), 500
+
+
+@habitaciones_bp.route('/habitaciones/<int:id>', methods=['GET'])
+@autenticado('Empleado')
+def obtener_habitacion(id_habitacion):
+    habitacion = Habitacion.query.get(id_habitacion)
+
+    if not habitacion:
+        return jsonify({"mensaje": f"No se encontró la habitación con ID {id_habitacion}"}), 404
+
+    try:
+        reservas_info = []
+        for reserva in habitacion.reservas:
+            reservas_info.append({
+                "id": reserva.id,
+                "inicio": reserva.fecha_inicio.strftime("%Y-%m-%d"),
+                "fin": reserva.fecha_fin.strftime("%Y-%m-%d"),
+                "usuario": f"{reserva.usuario.nombre} ({reserva.usuario.id})"
+            })
+
+        data = {
+            "id": habitacion.id,
+            "numero": habitacion.numero,
+            "precio": str(habitacion.precio_por_dia),
+            "reservas": reservas_info
+        }
+
+        return jsonify(data), 200
+    except Exception as e:
+        return jsonify({"mensaje": "Error al obtener la habitación", "error": str(e)}), 500
 
 
 @habitaciones_bp.route('/', methods=['GET'])
-# Solo Empleados pueden ver todas las habitaciones (incluyendo inactivas)
 @autenticado('Empleado')
 def ver_todas_habitaciones():
 
