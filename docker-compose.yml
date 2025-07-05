@@ -62,9 +62,18 @@ services:
     environment:
       - OS=linux
       - CONEX=postgresql://pepe:1234@hot-db:5432/hotel_db
+    depends_on:
+      - hot-db
     
     networks:
       - hotel
+    command: >
+      bash -c "
+        echo 'Esperando a PostgreSQL...' &&
+        sleep 5 &&
+        python create_tables.py &&
+        gunicorn -w 4 -b 0.0.0.0:5000 run:app
+      "
 
 
   # nginx:
