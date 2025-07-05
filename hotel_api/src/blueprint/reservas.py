@@ -1,111 +1,138 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify 
 from marshmallow import ValidationError
 from sqlalchemy.exc import IntegrityError
 from datetime import date, datetime, timedelta 
-from db import db
-from models.habitacion import Habitacion
-from models.reserva import Reserva
-from schemas.reserva_sch import ReservaDAO
-from utils.jwt import jwt_required
+from hotel_api.src.db import db
+from hotel_api.src.models.habitacion import Habitacion
+from hotel_api.src.models.reserva import Reserva
+from hotel_api.src.schemas.reserva_sch import ReservaDAO
+from hotel_api.src.utils.jwt import jwt_required 
 
-reservas_bp = Blueprint('reservas', __name__)
+
+reservas_bp = Blueprint('reservas', __name__, url_prefix="/reservas")
 
 reserva_dao = ReservaDAO()
 
-@reservas_bp.route('/', methods=['POST'])
-@jwt_required(roles=['Cliente']) # Solo clientes pueden realizar reservas
+@reservas_bp.route('/crear', methods=['POST'])
+@jwt_required(roles=['Cliente']) 
 def alta_reserva():
-    
+   
     try:
-        schema = ReservaDAO()
-        data = schema.load(request.json)
+       
+        datos_reserva = reserva_dao.load(request.get_json())
 
-        id_habitacion_solicitada = data['habitacion']
-        fecha_inicio = data['inicio']
-        fecha_fin = data['fin']
+        id_habitacion_solicitada = datos_reserva['habitacion']
+        fecha_inicio = datos_reserva['inicio']
+        fecha_fin = datos_reserva['fin']
         id_usuario_autenticado = request.current_user['user_id'] 
 
+   
+        if not isinstance(fecha_inicio, date) or not isinstance(fecha_fin, date):
+            return jsonify({"mensaje": "Las fechas deben estar en formato de fecha válido (AAAA-MM-DD)."}), 400
+
+        if fecha_inicio < date.today():
+            return jsonify({"mensaje": "La fecha de inicio no puede ser en el pasado."}), 400
         
+        if fecha_fin < fecha_inicio:
+            return jsonify({"mensaje": "La fecha de fin no puede ser anterior a la fecha de inicio."}), 400
+
+      
         habitacion = Habitacion.query.get(id_habitacion_solicitada)
         if not habitacion or not habitacion.activa:
-            return jsonify({"mensaje": "La habitación no existe o no está activa."}), 404
+            return jsonify({"mensaje": f"Habitación con ID {id_habitacion_solicitada} no encontrada o no está activa."}), 404
 
-       
-        if fecha_inicio < date.today():
-            return jsonify({"mensaje": "La fecha de inicio de la reserva no puede ser en el pasado."}), 400
+    
+        reserva_solapada_existente = Reserva.query.filter(
+            Reserva.id_habitacion == id_habitacion_solicitada,
+            Reserva.fecha_inicio <= fecha_fin,
+            Reserva.fecha_fin >= fecha_inicio
+        ).first()
+
         
-       
-        reservations_to_add = []
-        current_date = fecha_inicio
-        while current_date <= fecha_fin:
+        if reserva_solapada_existente:
+            return jsonify({
+                "mensaje": f"La habitación {habitacion.numero} ya está reservada para parte o todo el período solicitado "
+                           f"({fecha_inicio.isoformat()} al {fecha_fin.isoformat()})."
+            }), 409 
 
-            existing_reservation = Reserva.query.filter(
-                Reserva.id_habitacion == id_habitacion_solicitada,
-                Reserva.fecha_inicio <= current_date,
-                Reserva.fecha_fin >= current_date
-            ).first()
-
-            if existing_reservation:
-                db.session.rollback()
-                return jsonify({"mensaje": f"La habitación {habitacion.numero} ya está reservada para el {current_date.strftime('%Y-%m-%d')}."}), 409
-
-         
-            new_reservation_day = Reserva(
-                id_habitacion=id_habitacion_solicitada,
-                id_usuario=id_usuario_autenticado,
-                fecha_inicio=current_date,
-                fecha_fin=current_date,   
-                estado_pago='Pendiente' 
-            )
-            reservations_to_add.append(new_reservation_day)
-            current_date += timedelta(days=1)
-
+      
+        nueva_reserva = Reserva(
+            id_habitacion=id_habitacion_solicitada,
+            id_usuario=id_usuario_autenticado,
+            fecha_inicio=fecha_inicio,
+            fecha_fin=fecha_fin,
+            estado_pago='Pendiente'
+        )
 
         try:
-            db.session.add_all(reservations_to_add)
+            db.session.add(nueva_reserva)
             db.session.commit()
-            return jsonify({"mensaje": f"Reserva(s) creada(s) exitosamente para la habitación {habitacion.numero} del {fecha_inicio} al {fecha_fin}"}), 201
-        except IntegrityError:
+
+            return jsonify({
+                "mensaje": "Reserva creada exitosamente.",
+                "reserva": reserva_dao.dump(nueva_reserva) 
+            }), 201 
+
+        except IntegrityError: 
             db.session.rollback()
-            return jsonify({"mensaje": "Error de integridad: Una o más fechas de la reserva ya están ocupadas."}), 409
+            return jsonify({"mensaje": "Error de integridad de la base de datos al crear la reserva."}), 409
         except Exception as e:
-            db.session.rollback()
-            return jsonify({"mensaje": f"Error al crear la reserva: {str(e)}"}), 500
+            db.session.rollback() 
+            return jsonify({"mensaje": f"Ocurrió un error inesperado al crear la reserva: {str(e)}"}), 500
 
     except ValidationError as err:
-        
-        response_data = {"mensaje": "Error de validación", "detalles": err.messages}
-        return (jsonify(response_data), 400)
+        return jsonify({"mensaje": "Error de validación", "errores": err.messages}), 400
     except Exception as e:
-       
-        db.session.rollback()
-        response_data = {"mensaje": "Error interno del servidor", "detalles": str(e)}
-        return (jsonify(response_data), 500)
-          
+        return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
+      
 
 @reservas_bp.route('/', methods=['GET'])
-@jwt_required(roles=['Cliente', 'Empleado'])
+@jwt_required(roles=['Cliente', 'Empleado']) 
 def listar_reservas():
-   
+    
     try:
         reservas = Reserva.query.all()
 
         habitaciones_dict = {h.id: h.numero for h in Habitacion.query.all()}
 
+     
         reservas_data = []
         for reserva in reservas:
+            
             reserva_dict = {
                 "id": reserva.id,
-                "numero": habitaciones_dict.get(reserva.id_habitacion, None),
-                "inicio": reserva.fecha_inicio.isoformat(),
-                "fin": reserva.fecha_fin.isoformat()
+                "numero": habitaciones_dict.get(reserva.id_habitacion, None), 
+                "inicio": reserva.fecha_inicio.isoformat(), 
+                "fin": reserva.fecha_fin.isoformat(),     
+                "estado_pago": reserva.estado_pago
             }
             reservas_data.append(reserva_dict)
+        
         
         reservas_data.sort(key=lambda x: (x['numero'] if x['numero'] is not None else float('inf'), x['inicio']))
 
         return jsonify(reservas_data), 200
 
     except Exception as e:
-        response_data = {"mensaje": "Error al obtener el listado de reservas", "detalles": str(e)}
-        return (jsonify(response_data), 500)
+        return jsonify({"mensaje": "Error al obtener el listado de reservas", "detalles": str(e)}), 500
+
+
+
+@reservas_bp.route('/<int:reserva_id>', methods=['DELETE'])
+@jwt_required(roles=['Empleado'])
+def eliminar_reserva(reserva_id):
+    
+    try:
+        reserva = Reserva.query.get(reserva_id)
+        if not reserva:
+            return jsonify({"mensaje": "Reserva no encontrada."}), 404
+        
+        db.session.delete(reserva)
+        db.session.commit()
+        return jsonify({"mensaje": "Reserva eliminada exitosamente."}), 200
+    
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"mensaje": f"Error al eliminar la reserva: {str(e)}"}), 500
+
+        
