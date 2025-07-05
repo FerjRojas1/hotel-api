@@ -24,7 +24,7 @@ def alta_habitacion():
         data = schema.load(request.json)
 
         numero_habitacion = data['numero']
-        precio_diario = data['precio']
+        precio_diario = data['precio_por_dia']
         activa = data.get('activa', True)
 
         if Habitacion.query.filter_by(numero=numero_habitacion).first():
@@ -40,7 +40,7 @@ def alta_habitacion():
             db.session.add(nuevo_habitacion)
             db.session.commit()
             habitacion_schema = HabitacionDAO()
-            return jsonify({"mensaje": "Niglio bigote"}), 201
+            return jsonify({"mensaje": "..."}), 201
         except IntegrityError:
             db.session.rollback()
             return jsonify({"mensaje": "Error de integridad: El número de habitación ya existe."}), 409
