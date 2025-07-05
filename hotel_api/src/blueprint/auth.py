@@ -81,9 +81,5 @@ def prueba():
     db.drop_all()
     db.create_all()
     return {
-<<<<<<< HEAD
         "mensaje":"base de datos reconstruida",
-=======
-        "niglio_fest": "ready",
->>>>>>> eae0022692cc4b903867d12b32ee30a547f78f0e
     }
