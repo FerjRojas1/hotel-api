@@ -14,7 +14,7 @@ busquedas_bp = Blueprint('busquedas', __name__, url_prefix="/habitaciones")
 
 
 @busquedas_bp.route('/diario', methods=['GET'])
-#en la consigna dice Cliente, pero manda el programa, es para Empleado
+# en la consigna dice Cliente, pero manda el programa, es para Empleado
 @autenticado('Empleado')
 def buscar_habitaciones_por_dia():
 
@@ -128,27 +128,3 @@ def buscar_habitaciones_disponibles():
     habitacion_schema = HabitacionDAO(
         only=('id', 'numero', 'precio'), many=True)
     return habitacion_schema.dump(disponibles), 200
-
-
-# @busquedas_bp.route('/<int:id>', methods=['GET'])
-# @autenticado('Empleado')
-# def obtener_detalles_habitacion(id):
-
-#     habitacion = Habitacion.query.get(id)
-#     if not habitacion:
-#         return {"mensaje": "Habitación no encontrada."}, 404
-
-#     hoy = date.today()
-
-#     reservas_futuras = [
-#         reserva for reserva in habitacion.reservas if reserva.fecha_fin and reserva.fecha_fin >= hoy
-#     ]
-
-#     habitacion_dao = HabitacionDAO()
-#     reserva_dao = ReservaDAO(many=True)
-
-#     habitacion_data = habitacion_dao.dump(habitacion)
-
-#     habitacion_data['reservas'] = reserva_dao.dump(reservas_futuras)
-
-#     return habitacion_data, 200

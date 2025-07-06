@@ -15,7 +15,6 @@ habitaciones_bp = Blueprint(
 
 
 @habitaciones_bp.route('/', methods=['POST'])
-# Solo Empleados pueden dar de alta habitaciones
 @autenticado('Empleado')
 def alta_habitacion():
 
@@ -72,7 +71,7 @@ def editar_precio_habitacion(id_habitacion):
         if precio <= 0:
             return jsonify({"mensaje": "El precio debe ser un número positivo."}), 400
 
-        habitacion.precio_por_dia = precio  # verificar campo real
+        habitacion.precio_por_dia = precio
         db.session.commit()
 
         return jsonify({"mensaje": f"Precio de la habitación {habitacion.numero} actualizado a {precio}."}), 200
@@ -91,12 +90,15 @@ def desactivar_habitacion(id_habitacion):
     habitacion = Habitacion.query.get(id_habitacion)
 
     if not habitacion:
-        return jsonify({"mensaje": f"No se encontró la habitación con ID {id_habitacion}"}), 404
+        return jsonify({"mensaje": f"No se encontró la habitación."}), 404
+
+    if not habitacion.activa:
+        return jsonify({"mensaje": f"La habitación ya se encuentra desactivada."}), 400
 
     try:
         habitacion.activa = False
         db.session.commit()
-        return jsonify({"mensaje": f"Habitación {habitacion.numero} desactivada exitosamente."}), 200
+        return jsonify({"mensaje": f"Habitación fue desactivada exitosamente."}), 200
     except Exception as e:
         db.session.rollback()
         return jsonify({"mensaje": "Error al desactivar la habitación.", "error": str(e)}), 500
@@ -109,12 +111,15 @@ def activar_habitacion(id_habitacion):
     habitacion = Habitacion.query.get(id_habitacion)
 
     if not habitacion:
-        return jsonify({"mensaje": f"No se encontró la habitación con ID {id_habitacion}"}), 404
+        return jsonify({"mensaje": f"No se encontró la habitación"}), 404
+
+    if habitacion.activa:
+        return jsonify({"mensaje": f"La habitación ya se encuentra activa."}), 400
 
     try:
         habitacion.activa = True
         db.session.commit()
-        return jsonify({"mensaje": f"Habitación {habitacion.numero} activada exitosamente."}), 200
+        return jsonify({"mensaje": f"Habitación activada exitosamente."}), 200
     except Exception as e:
         db.session.rollback()
         return jsonify({"mensaje": "Error al activar la habitación.", "error": str(e)}), 500

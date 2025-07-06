@@ -5,7 +5,6 @@ from sqlalchemy.exc import IntegrityError
 from models.usuario import Usuario
 from db import db
 from utils import jwt
-# from werkzeug.security import generate_password_hash, check_password_hash
 
 
 from schemas.usuario_sch import UsuarioRegistroDAO, UsuarioLoginDAO
@@ -75,19 +74,9 @@ def login():
         return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
 
 
-# @auth_bp.route("/reiniciar", methods=["GET"])
-# def prueba():
-
-#     db.drop_all()
-#     db.create_all()
-#     return {
-#         "mensaje":"base de datos reconstruida",
-#     }
-
-
 @auth_bp.route("/", methods=["GET"])
 def raiz():
 
     return {
-        "mensaje":"Consultar documentacion_api.pdf",
+        "mensaje": "Consultar documentacion_api.pdf",
     }

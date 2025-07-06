@@ -57,7 +57,6 @@ def alta_reserva():
             id_usuario=id_usuario_autenticado,
             fecha_inicio=fecha_inicio,
             fecha_fin=fecha_fin,
-            #    estado_pago='Pendiente'
         )
 
         try:
@@ -108,21 +107,3 @@ def listar_reservas():
 
     except Exception as e:
         return jsonify({"mensaje": "Error al obtener el listado de reservas", "detalles": str(e)}), 500
-
-
-# @reservas_bp.route('/<int:reserva_id>', methods=['DELETE'])
-# @autenticado('Empleado')
-# def eliminar_reserva(reserva_id):
-
- #   try:
- #       reserva = Reserva.query.get(reserva_id)
- #       if not reserva:
- #           return jsonify({"mensaje": "Reserva no encontrada."}), 404
-
- #       db.session.delete(reserva)
- #       db.session.commit()
- #       return jsonify({"mensaje": "Reserva eliminada exitosamente."}), 200
- #
- #   except Exception as e:
- #       db.session.rollback()
- #       return jsonify({"mensaje": f"Error al eliminar la reserva: {str(e)}"}), 500
