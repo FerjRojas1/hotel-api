@@ -40,7 +40,7 @@ def alta_habitacion():
             db.session.add(nuevo_habitacion)
             db.session.commit()
             habitacion_schema = HabitacionDAO()
-            return jsonify({"mensaje": "..."}), 201
+            return jsonify({"mensaje": "Habitacion creada Ok"}), 201
         except IntegrityError:
             db.session.rollback()
             return jsonify({"mensaje": "Error de integridad: El número de habitación ya existe."}), 409

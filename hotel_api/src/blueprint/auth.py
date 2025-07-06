@@ -75,11 +75,11 @@ def login():
         return jsonify({"mensaje": "Error interno del servidor", "detalles": str(e)}), 500
 
 
-@auth_bp.route("/reiniciar", methods=["GET"])
-def prueba():
+# @auth_bp.route("/reiniciar", methods=["GET"])
+# def prueba():
 
-    db.drop_all()
-    db.create_all()
-    return {
-        "mensaje":"base de datos reconstruida",
-    }
+#     db.drop_all()
+#     db.create_all()
+#     return {
+#         "mensaje":"base de datos reconstruida",
+#     }

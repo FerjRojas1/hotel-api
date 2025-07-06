@@ -23,7 +23,7 @@ def alta_reserva():
         schema = ReservaDAO()
         datos_reserva = schema.load(request.get_json())
 
-        id_habitacion_solicitada = datos_reserva['habitacion']
+        id_habitacion_solicitada = datos_reserva['id_habitacion']
 
         fecha_inicio = datos_reserva['inicio']
         fecha_fin = datos_reserva['fin']
@@ -66,7 +66,6 @@ def alta_reserva():
 
             return jsonify({
                 "mensaje": "Reserva creada exitosamente.",
-                "reserva": schema.dump(nueva_reserva)
             }), 201
 
         except IntegrityError:
@@ -83,7 +82,7 @@ def alta_reserva():
 
 
 @reservas_bp.route('/', methods=['GET'])
-@autenticado('Cliente', 'Empleado')
+@autenticado('Empleado')
 def listar_reservas():
 
     try:

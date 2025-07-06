@@ -14,7 +14,8 @@ busquedas_bp = Blueprint('busquedas', __name__, url_prefix="/habitaciones")
 
 
 @busquedas_bp.route('/diario', methods=['GET'])
-@autenticado('Cliente')
+#en la consigna dice Cliente, pero manda el programa, es para Empleado
+@autenticado('Empleado')
 def buscar_habitaciones_por_dia():
 
     fecha_str = request.args.get('fecha')
