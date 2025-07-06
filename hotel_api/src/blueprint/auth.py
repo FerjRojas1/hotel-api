@@ -83,3 +83,11 @@ def login():
 #     return {
 #         "mensaje":"base de datos reconstruida",
 #     }
+
+
+@auth_bp.route("/", methods=["GET"])
+def raiz():
+
+    return {
+        "mensaje":"Consultar documentacion_api.pdf",
+    }
