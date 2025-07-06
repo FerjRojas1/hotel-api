@@ -120,7 +120,7 @@ def activar_habitacion(id_habitacion):
         return jsonify({"mensaje": "Error al activar la habitación.", "error": str(e)}), 500
 
 
-@habitaciones_bp.route('/habitaciones/<int:id>', methods=['GET'])
+@habitaciones_bp.route('/<int:id_habitacion>', methods=['GET'])
 @autenticado('Empleado')
 def obtener_habitacion(id_habitacion):
     habitacion = Habitacion.query.get(id_habitacion)
@@ -135,7 +135,7 @@ def obtener_habitacion(id_habitacion):
                 "id": reserva.id,
                 "inicio": reserva.fecha_inicio.strftime("%Y-%m-%d"),
                 "fin": reserva.fecha_fin.strftime("%Y-%m-%d"),
-                "usuario": f"{reserva.usuario.nombre} ({reserva.usuario.id})"
+                "usuario": f"{reserva.usuario.nombre_usuario} ({reserva.usuario.id})"
             })
 
         data = {
