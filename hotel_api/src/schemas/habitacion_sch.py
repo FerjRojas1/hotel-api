@@ -1,7 +1,7 @@
 from marshmallow import Schema, fields, validate
 
 
-class HabitacionDAO(Schema):
+class Habitacion(Schema):
 
     class Meta:
         ordered = True

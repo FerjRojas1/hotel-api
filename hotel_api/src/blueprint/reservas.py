@@ -5,13 +5,13 @@ from datetime import date, datetime, timedelta
 from db import db
 from models.habitacion import Habitacion
 from models.reserva import Reserva
-from schemas.reserva_sch import ReservaDAO
+from schemas.reserva_sch import Reserva
 from utils.decorators import autenticado
 
 
 reservas_bp = Blueprint('reservas', __name__, url_prefix="/reservas")
 
-reserva_dao = ReservaDAO()
+reserva_dao = Reserva()
 
 
 @reservas_bp.route('/', methods=['POST'])
@@ -20,7 +20,7 @@ def alta_reserva():
 
     try:
 
-        schema = ReservaDAO()
+        schema = Reserva()
         datos_reserva = schema.load(request.get_json())
 
         id_habitacion_solicitada = datos_reserva['id_habitacion']

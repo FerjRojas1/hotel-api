@@ -4,8 +4,8 @@ from sqlalchemy.exc import IntegrityError
 from datetime import date
 from models.habitacion import Habitacion
 from models.reserva import Reserva
-from schemas.habitacion_sch import HabitacionDAO
-from schemas.reserva_sch import ReservaDAO
+from schemas.habitacion_sch import Habitacion
+from schemas.reserva_sch import Reserva
 from db import db
 from utils.decorators import autenticado
 
@@ -19,7 +19,7 @@ habitaciones_bp = Blueprint(
 def alta_habitacion():
 
     try:
-        schema = HabitacionDAO()
+        schema = Habitacion()
         data = schema.load(request.json)
 
         numero_habitacion = data['numero']
@@ -38,7 +38,7 @@ def alta_habitacion():
         try:
             db.session.add(nuevo_habitacion)
             db.session.commit()
-            habitacion_schema = HabitacionDAO()
+            habitacion_schema = Habitacion()
             return jsonify({"mensaje": "Habitacion creada Ok"}), 201
         except IntegrityError:
             db.session.rollback()
@@ -161,7 +161,7 @@ def ver_todas_habitaciones():
 
     try:
         habitaciones = Habitacion.query.all()
-        habitacion_schema = HabitacionDAO(many=True)
+        habitacion_schema = Habitacion(many=True)
         habitaciones_serializadas = habitacion_schema.dump(habitaciones)
 
         return {
